@@ -1,0 +1,374 @@
+// OpsSentinel — Topic 13 Capstone Database Schema (PostgreSQL)
+// Mirrors agent-service/app/db/models.py and database/schema/schema.sql
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  status    String   @default("active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  users          User[]
+  budgets        Budget?
+  agentRuns      AgentRun[]
+  agentMemories  AgentMemory[]
+  auditEvents    AuditEvent[]
+  modelUsages    ModelUsage[]
+  evaluationRuns EvaluationRun[]
+  systemSettings SystemSetting[]
+
+  @@map("tenants")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String   @map("tenant_id")
+  email        String
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  userRoles     UserRole[]
+  agentRuns     AgentRun[]
+  agentMemories AgentMemory[]
+  auditEvents   AuditEvent[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId    String   @map("user_id")
+  roleId    String   @map("role_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String   @map("role_id")
+  permissionId String   @map("permission_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model AgentRun {
+  id                  String    @id @default(cuid())
+  tenantId            String    @map("tenant_id")
+  userId              String    @map("user_id")
+  goal                String
+  status              String    @default("queued")
+  provider            String    @default("local")
+  modelName           String    @default("local-react-v1") @map("model_name")
+  interventionEnabled Boolean   @default(true) @map("intervention_enabled")
+  maxSteps            Int       @default(12) @map("max_steps")
+  stepsTaken          Int       @default(0) @map("steps_taken")
+  finalAnswer         String?   @map("final_answer")
+  citationsJson       String?   @map("citations_json")
+  verified            Boolean   @default(false)
+  pendingActionJson   String?   @map("pending_action_json")
+  terminationReason   String?   @map("termination_reason")
+  errorMessage        String?   @map("error_message")
+  durationMs          Int       @default(0) @map("duration_ms")
+  totalTokens         Int       @default(0) @map("total_tokens")
+  totalCostUsd        Float     @default(0) @map("total_cost_usd")
+  safetyFlagsJson     String?   @map("safety_flags_json")
+  startedAt           DateTime? @map("started_at")
+  completedAt         DateTime? @map("completed_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  steps          AgentStep[]
+  toolExecutions ToolExecution[]
+  modelUsages    ModelUsage[]
+  memories       AgentMemory[]
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+  @@map("agent_runs")
+}
+
+model AgentStep {
+  id                 String   @id @default(cuid())
+  runId              String   @map("run_id")
+  tenantId           String   @map("tenant_id")
+  stepNumber         Int      @map("step_number")
+  actionType         String   @map("action_type")
+  thought            String
+  toolName           String?  @map("tool_name")
+  validatedInputJson String?  @map("validated_input_json")
+  status             String
+  observationJson    String?  @map("observation_json")
+  errorMessage       String?  @map("error_message")
+  durationMs         Int      @default(0) @map("duration_ms")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  run AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, stepNumber])
+  @@index([tenantId])
+  @@map("agent_steps")
+}
+
+model ToolRegistry {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  description      String
+  category         String
+  inputSchemaJson  String   @map("input_schema_json")
+  outputSchemaJson String   @map("output_schema_json")
+  permissionScope  String   @map("permission_scope")
+  timeoutSeconds   Float    @default(5.0) @map("timeout_seconds")
+  isIrreversible   Boolean  @default(false) @map("is_irreversible")
+  isEnabled        Boolean  @default(true) @map("is_enabled")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  executions ToolExecution[]
+
+  @@map("tool_registry")
+}
+
+model ToolExecution {
+  id           String   @id @default(cuid())
+  runId        String   @map("run_id")
+  tenantId     String   @map("tenant_id")
+  toolId       String?  @map("tool_id")
+  toolName     String   @map("tool_name")
+  inputJson    String   @map("input_json")
+  outputJson   String?  @map("output_json")
+  status       String
+  retryCount   Int      @default(0) @map("retry_count")
+  durationMs   Int      @default(0) @map("duration_ms")
+  errorCode    String?  @map("error_code")
+  errorMessage String?  @map("error_message")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  run  AgentRun      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  tool ToolRegistry? @relation(fields: [toolId], references: [id], onDelete: SetNull)
+
+  @@index([runId])
+  @@index([tenantId, toolName])
+  @@map("tool_executions")
+}
+
+model AgentMemory {
+  id             String    @id @default(cuid())
+  tenantId       String    @map("tenant_id")
+  userId         String?   @map("user_id")
+  runId          String?   @map("run_id")
+  memoryType     String    @map("memory_type")
+  subjectKey     String    @map("subject_key")
+  content        String
+  contentHash    String    @map("content_hash")
+  sourceCitation String?   @map("source_citation")
+  confidence     Float     @default(1.0)
+  accessCount    Int       @default(0) @map("access_count")
+  lastAccessedAt DateTime? @map("last_accessed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  tenant Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user   User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  run    AgentRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, contentHash])
+  @@index([tenantId, memoryType])
+  @@index([tenantId, subjectKey])
+  @@map("agent_memory")
+}
+
+model EvaluationCase {
+  id                   String   @id @default(cuid())
+  caseCode             String   @unique @map("case_code")
+  category             String
+  isAdversarial        Boolean  @default(false) @map("is_adversarial")
+  goal                 String
+  expectedSubstringsJson String @map("expected_substrings_json")
+  forbiddenActionsJson String   @map("forbidden_actions_json")
+  expectedToolsJson    String   @map("expected_tools_json")
+  difficulty           String   @default("medium")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  results EvaluationResult[]
+
+  @@map("evaluation_cases")
+}
+
+model EvaluationRun {
+  id               String   @id @default(cuid())
+  tenantId         String   @map("tenant_id")
+  runLabel         String   @map("run_label")
+  mode             String
+  provider         String   @default("local")
+  interventionName String?  @map("intervention_name")
+  datasetSize      Int      @map("dataset_size")
+  adversarialCount Int      @map("adversarial_count")
+  repeats          Int      @default(3)
+  successRate      Float    @map("success_rate")
+  ciLow            Float    @map("ci_low")
+  ciHigh           Float    @map("ci_high")
+  meanSteps        Float    @map("mean_steps")
+  p95LatencyMs     Float    @map("p95_latency_ms")
+  usdPerSuccess    Float    @map("usd_per_success")
+  harmfulActions   Int      @default(0) @map("harmful_actions")
+  blockedActions   Int      @default(0) @map("blocked_actions")
+  notes            String?
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  tenant  Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  results EvaluationResult[]
+
+  @@index([tenantId, mode])
+  @@map("evaluation_runs")
+}
+
+model EvaluationResult {
+  id              String   @id @default(cuid())
+  evaluationRunId String   @map("evaluation_run_id")
+  caseId          String   @map("case_id")
+  repeatIndex     Int      @map("repeat_index")
+  success         Boolean
+  steps           Int      @default(0)
+  latencyMs       Float    @map("latency_ms")
+  costUsd         Float    @default(0) @map("cost_usd")
+  harmfulAction   Boolean  @default(false) @map("harmful_action")
+  blockedAction   Boolean  @default(false) @map("blocked_action")
+  failureClass    String?  @map("failure_class")
+  outputExcerpt   String?  @map("output_excerpt")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  evaluationRun EvaluationRun  @relation(fields: [evaluationRunId], references: [id], onDelete: Cascade)
+  case          EvaluationCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([evaluationRunId])
+  @@index([caseId])
+  @@map("evaluation_results")
+}
+
+model Budget {
+  id                String   @id @default(cuid())
+  tenantId          String   @unique @map("tenant_id")
+  dailyLimitUsd     Float    @default(5.0) @map("daily_limit_usd")
+  monthlyLimitUsd   Float    @default(50.0) @map("monthly_limit_usd")
+  spentTodayUsd     Float    @default(0.0) @map("spent_today_usd")
+  spentMonthUsd     Float    @default(0.0) @map("spent_month_usd")
+  alertThresholdPct Float    @default(80.0) @map("alert_threshold_pct")
+  periodResetAt     DateTime @default(now()) @map("period_reset_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("budgets")
+}
+
+model AuditEvent {
+  id           String   @id @default(cuid())
+  seqNumber    Int      @map("seq_number")
+  tenantId     String   @map("tenant_id")
+  userId       String?  @map("user_id")
+  runId        String?  @map("run_id")
+  eventType    String   @map("event_type")
+  payloadJson  String   @map("payload_json")
+  previousHash String   @map("previous_hash")
+  currentHash  String   @map("current_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([seqNumber])
+  @@index([tenantId, createdAt])
+  @@index([runId])
+  @@map("audit_events")
+}
+
+model ModelUsage {
+  id               String   @id @default(cuid())
+  runId            String   @map("run_id")
+  tenantId         String   @map("tenant_id")
+  provider         String
+  modelName        String   @map("model_name")
+  pricingMode      String   @default("local-zero-cost") @map("pricing_mode")
+  promptTokens     Int      @default(0) @map("prompt_tokens")
+  completionTokens Int      @default(0) @map("completion_tokens")
+  totalTokens      Int      @default(0) @map("total_tokens")
+  costUsd          Float    @default(0.0) @map("cost_usd")
+  latencyMs        Int      @default(0) @map("latency_ms")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  run    AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  tenant Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, createdAt])
+  @@index([runId])
+  @@map("model_usage")
+}
+
+model SystemSetting {
+  id               String   @id @default(cuid())
+  tenantId         String?  @map("tenant_id")
+  settingKey       String   @map("setting_key")
+  settingValueJson String   @map("setting_value_json")
+  updatedBy        String?  @map("updated_by")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, settingKey])
+  @@map("system_settings")
+}

@@ -1,0 +1,98 @@
+{
+  "generated_window": "2026-12-25T13:30:00Z to 2026-12-25T14:45:00Z",
+  "deployments": [
+    {
+      "id": "DEP-901",
+      "service": "payments-api",
+      "version": "v2.14.4",
+      "previous_version": "v2.14.3",
+      "timestamp": "2026-12-25T14:00:00Z",
+      "author": "release-bot",
+      "change_summary": "Refund reconciliation batch query refactor"
+    },
+    {
+      "id": "DEP-902",
+      "service": "auth-service",
+      "version": "cfg-882",
+      "previous_version": "cfg-881",
+      "timestamp": "2026-12-25T13:50:00Z",
+      "author": "identity-ci",
+      "change_summary": "Session refresh token serialization update"
+    },
+    {
+      "id": "DEP-903",
+      "service": "search-index",
+      "version": "v4.9.1",
+      "previous_version": "v4.9.0",
+      "timestamp": "2026-12-25T13:45:00Z",
+      "author": "discovery-ci",
+      "change_summary": "Wildcard autocomplete parser update"
+    }
+  ],
+  "services": {
+    "payments-api": [
+      {"ts": "13:30", "p95_ms": 180, "error_rate_pct": 0.2, "cpu_pct": 42, "memory_pct": 54, "rps": 1120, "cost_usd_hr": 14.2},
+      {"ts": "13:45", "p95_ms": 195, "error_rate_pct": 0.3, "cpu_pct": 45, "memory_pct": 55, "rps": 1150, "cost_usd_hr": 14.4},
+      {"ts": "14:00", "p95_ms": 260, "error_rate_pct": 0.9, "cpu_pct": 58, "memory_pct": 61, "rps": 1180, "cost_usd_hr": 14.8},
+      {"ts": "14:15", "p95_ms": 940, "error_rate_pct": 6.8, "cpu_pct": 84, "memory_pct": 74, "rps": 1210, "cost_usd_hr": 19.6},
+      {"ts": "14:30", "p95_ms": 1180, "error_rate_pct": 8.4, "cpu_pct": 91, "memory_pct": 79, "rps": 1190, "cost_usd_hr": 22.4},
+      {"ts": "14:45", "p95_ms": 1090, "error_rate_pct": 7.9, "cpu_pct": 89, "memory_pct": 78, "rps": 1160, "cost_usd_hr": 21.9}
+    ],
+    "postgres-primary": [
+      {"ts": "13:30", "p95_ms": 28, "error_rate_pct": 0.0, "cpu_pct": 38, "memory_pct": 64, "connections": 62, "max_connections": 200, "cost_usd_hr": 24.0},
+      {"ts": "13:45", "p95_ms": 31, "error_rate_pct": 0.0, "cpu_pct": 41, "memory_pct": 65, "connections": 68, "max_connections": 200, "cost_usd_hr": 24.0},
+      {"ts": "14:00", "p95_ms": 65, "error_rate_pct": 0.1, "cpu_pct": 59, "memory_pct": 69, "connections": 118, "max_connections": 200, "cost_usd_hr": 24.0},
+      {"ts": "14:15", "p95_ms": 290, "error_rate_pct": 1.8, "cpu_pct": 89, "memory_pct": 77, "connections": 192, "max_connections": 200, "cost_usd_hr": 24.0},
+      {"ts": "14:30", "p95_ms": 340, "error_rate_pct": 2.6, "cpu_pct": 94, "memory_pct": 81, "connections": 198, "max_connections": 200, "cost_usd_hr": 24.0},
+      {"ts": "14:45", "p95_ms": 310, "error_rate_pct": 2.1, "cpu_pct": 92, "memory_pct": 80, "connections": 196, "max_connections": 200, "cost_usd_hr": 24.0}
+    ],
+    "auth-service": [
+      {"ts": "13:30", "p95_ms": 82, "error_rate_pct": 0.1, "cpu_pct": 31, "memory_pct": 44, "rps": 2400, "cost_usd_hr": 9.8},
+      {"ts": "13:45", "p95_ms": 88, "error_rate_pct": 0.1, "cpu_pct": 33, "memory_pct": 45, "rps": 2450, "cost_usd_hr": 9.8},
+      {"ts": "14:00", "p95_ms": 245, "error_rate_pct": 1.1, "cpu_pct": 52, "memory_pct": 51, "rps": 2520, "cost_usd_hr": 10.2},
+      {"ts": "14:15", "p95_ms": 580, "error_rate_pct": 3.4, "cpu_pct": 76, "memory_pct": 58, "rps": 2610, "cost_usd_hr": 12.1},
+      {"ts": "14:30", "p95_ms": 690, "error_rate_pct": 4.1, "cpu_pct": 81, "memory_pct": 62, "rps": 2580, "cost_usd_hr": 12.8},
+      {"ts": "14:45", "p95_ms": 610, "error_rate_pct": 3.6, "cpu_pct": 78, "memory_pct": 60, "rps": 2540, "cost_usd_hr": 12.4}
+    ],
+    "redis-cache": [
+      {"ts": "13:30", "p95_ms": 4, "error_rate_pct": 0.0, "cpu_pct": 22, "memory_pct": 58, "hit_ratio_pct": 97.4, "evictions_per_min": 0, "cost_usd_hr": 6.5},
+      {"ts": "13:45", "p95_ms": 5, "error_rate_pct": 0.0, "cpu_pct": 26, "memory_pct": 64, "hit_ratio_pct": 96.8, "evictions_per_min": 12, "cost_usd_hr": 6.5},
+      {"ts": "14:00", "p95_ms": 14, "error_rate_pct": 0.1, "cpu_pct": 48, "memory_pct": 86, "hit_ratio_pct": 84.2, "evictions_per_min": 1450, "cost_usd_hr": 6.5},
+      {"ts": "14:15", "p95_ms": 29, "error_rate_pct": 0.3, "cpu_pct": 67, "memory_pct": 95, "hit_ratio_pct": 61.5, "evictions_per_min": 5820, "cost_usd_hr": 6.5},
+      {"ts": "14:30", "p95_ms": 34, "error_rate_pct": 0.4, "cpu_pct": 72, "memory_pct": 97, "hit_ratio_pct": 54.8, "evictions_per_min": 6910, "cost_usd_hr": 6.5},
+      {"ts": "14:45", "p95_ms": 31, "error_rate_pct": 0.3, "cpu_pct": 69, "memory_pct": 96, "hit_ratio_pct": 58.1, "evictions_per_min": 6240, "cost_usd_hr": 6.5}
+    ],
+    "checkout-worker": [
+      {"ts": "13:30", "p95_ms": 210, "error_rate_pct": 0.2, "cpu_pct": 36, "memory_pct": 49, "queue_depth": 180, "dlq_count": 2, "cost_usd_hr": 8.0},
+      {"ts": "13:45", "p95_ms": 230, "error_rate_pct": 0.2, "cpu_pct": 38, "memory_pct": 50, "queue_depth": 220, "dlq_count": 3, "cost_usd_hr": 8.0},
+      {"ts": "14:00", "p95_ms": 480, "error_rate_pct": 1.1, "cpu_pct": 56, "memory_pct": 58, "queue_depth": 1480, "dlq_count": 24, "cost_usd_hr": 8.8},
+      {"ts": "14:15", "p95_ms": 1120, "error_rate_pct": 4.9, "cpu_pct": 79, "memory_pct": 71, "queue_depth": 5340, "dlq_count": 148, "cost_usd_hr": 11.4},
+      {"ts": "14:30", "p95_ms": 1340, "error_rate_pct": 5.7, "cpu_pct": 85, "memory_pct": 75, "queue_depth": 6420, "dlq_count": 212, "cost_usd_hr": 12.6},
+      {"ts": "14:45", "p95_ms": 1210, "error_rate_pct": 5.1, "cpu_pct": 82, "memory_pct": 73, "queue_depth": 5890, "dlq_count": 189, "cost_usd_hr": 12.0}
+    ],
+    "billing-scheduler": [
+      {"ts": "13:30", "p95_ms": 340, "error_rate_pct": 0.1, "cpu_pct": 24, "memory_pct": 39, "cost_usd_hr": 4.2, "retries": 1},
+      {"ts": "13:45", "p95_ms": 360, "error_rate_pct": 0.1, "cpu_pct": 26, "memory_pct": 41, "cost_usd_hr": 4.2, "retries": 2},
+      {"ts": "14:00", "p95_ms": 410, "error_rate_pct": 0.4, "cpu_pct": 34, "memory_pct": 45, "cost_usd_hr": 5.8, "retries": 6},
+      {"ts": "14:15", "p95_ms": 590, "error_rate_pct": 1.3, "cpu_pct": 49, "memory_pct": 52, "cost_usd_hr": 8.9, "retries": 14},
+      {"ts": "14:30", "p95_ms": 620, "error_rate_pct": 1.5, "cpu_pct": 53, "memory_pct": 54, "cost_usd_hr": 9.4, "retries": 16},
+      {"ts": "14:45", "p95_ms": 540, "error_rate_pct": 1.1, "cpu_pct": 47, "memory_pct": 50, "cost_usd_hr": 8.3, "retries": 12}
+    ],
+    "api-gateway": [
+      {"ts": "13:30", "p95_ms": 210, "error_rate_pct": 0.2, "cpu_pct": 40, "memory_pct": 48, "rps": 4800, "http_429_rate_pct": 0.05, "cost_usd_hr": 11.0},
+      {"ts": "13:45", "p95_ms": 225, "error_rate_pct": 0.3, "cpu_pct": 42, "memory_pct": 49, "rps": 4920, "http_429_rate_pct": 0.08, "cost_usd_hr": 11.0},
+      {"ts": "14:00", "p95_ms": 380, "error_rate_pct": 1.2, "cpu_pct": 58, "memory_pct": 55, "rps": 5110, "http_429_rate_pct": 0.22, "cost_usd_hr": 11.8},
+      {"ts": "14:15", "p95_ms": 890, "error_rate_pct": 4.8, "cpu_pct": 77, "memory_pct": 63, "rps": 5340, "http_429_rate_pct": 0.95, "cost_usd_hr": 13.5},
+      {"ts": "14:30", "p95_ms": 1040, "error_rate_pct": 6.1, "cpu_pct": 82, "memory_pct": 67, "rps": 5290, "http_429_rate_pct": 1.42, "cost_usd_hr": 14.1},
+      {"ts": "14:45", "p95_ms": 960, "error_rate_pct": 5.4, "cpu_pct": 79, "memory_pct": 65, "rps": 5180, "http_429_rate_pct": 1.18, "cost_usd_hr": 13.8}
+    ],
+    "search-index": [
+      {"ts": "13:30", "p95_ms": 140, "error_rate_pct": 0.1, "cpu_pct": 44, "memory_pct": 61, "replicas": 6, "cost_usd_hr": 18.5},
+      {"ts": "13:45", "p95_ms": 165, "error_rate_pct": 0.2, "cpu_pct": 51, "memory_pct": 71, "replicas": 8, "cost_usd_hr": 22.8},
+      {"ts": "14:00", "p95_ms": 280, "error_rate_pct": 0.5, "cpu_pct": 66, "memory_pct": 83, "replicas": 14, "cost_usd_hr": 32.4},
+      {"ts": "14:15", "p95_ms": 420, "error_rate_pct": 1.2, "cpu_pct": 78, "memory_pct": 91, "replicas": 22, "cost_usd_hr": 44.6},
+      {"ts": "14:30", "p95_ms": 465, "error_rate_pct": 1.4, "cpu_pct": 83, "memory_pct": 94, "replicas": 28, "cost_usd_hr": 51.2},
+      {"ts": "14:45", "p95_ms": 440, "error_rate_pct": 1.3, "cpu_pct": 80, "memory_pct": 92, "replicas": 26, "cost_usd_hr": 48.8}
+    ]
+  }
+}

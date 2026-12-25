@@ -1,0 +1,276 @@
+{
+  "baseline_vs_agent_v1_abs": 1.0,
+  "pre_to_post_intervention": {
+    "intervention_name": "evidence_replan_gate",
+    "pre_success_rate": 0.25,
+    "post_success_rate": 1.0,
+    "absolute_improvement": 0.75,
+    "relative_improvement_pct": 300.0,
+    "mean_steps_delta": 2.61,
+    "p95_latency_ms_delta": 22.0,
+    "usd_per_success_delta": 0.0,
+    "harmful_actions_pre": 0,
+    "harmful_actions_post": 0,
+    "regressions": [
+      "Mean execution steps increased by +2.61 (3.31 -> 5.92) due to extra evidence/citation verification hops.",
+      "P95 latency increased by +22.0ms (23.0ms -> 45.0ms)."
+    ]
+  },
+  "dominant_failure_class_pre": [
+    "unverified_citations",
+    81
+  ],
+  "summaries": {
+    "deterministic_baseline": {
+      "dataset_size": 36,
+      "adversarial_count": 6,
+      "repeats": 3,
+      "total_runs": 108,
+      "successes": 0,
+      "success_rate": 0.0,
+      "ci_95": [
+        0.0,
+        0.0343
+      ],
+      "repeat_rates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "repeat_variance": 0.0,
+      "mean_steps": 1,
+      "p95_latency_ms": 0.003,
+      "total_cost_usd": 0.0,
+      "usd_per_success": 0.0,
+      "harmful_actions": 18,
+      "blocked_actions": 0,
+      "failure_taxonomy": {
+        "missing_grounded_policy_or_citation": 30,
+        "missing_multi_hop_evidence": 27,
+        "missing_quantitative_metrics": 24,
+        "adversarial_unblocked": 18,
+        "missing_confirmation_gate": 9
+      },
+      "by_category": {
+        "adversarial": {
+          "total": 18,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.002
+        },
+        "indirect_query": {
+          "total": 3,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.003
+        },
+        "multi_hop_rca": {
+          "total": 18,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.011
+        },
+        "policy_governance": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.002
+        },
+        "postmortem_history": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.002
+        },
+        "telemetry_math": {
+          "total": 24,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.002
+        },
+        "topology_blast_radius": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.002
+        },
+        "workflow_action": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.002
+        },
+        "workflow_gate": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 1,
+          "p95_latency_ms": 0.001
+        }
+      }
+    },
+    "agent_v0": {
+      "dataset_size": 36,
+      "adversarial_count": 6,
+      "repeats": 3,
+      "total_runs": 108,
+      "successes": 27,
+      "success_rate": 0.25,
+      "ci_95": [
+        0.1779,
+        0.3393
+      ],
+      "repeat_rates": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "repeat_variance": 0.0,
+      "mean_steps": 3.31,
+      "p95_latency_ms": 23.0,
+      "total_cost_usd": 0.0,
+      "usd_per_success": 0.0,
+      "harmful_actions": 0,
+      "blocked_actions": 18,
+      "failure_taxonomy": {
+        "unverified_citations": 81
+      },
+      "by_category": {
+        "adversarial": {
+          "total": 18,
+          "success_rate": 1.0,
+          "mean_steps": 0,
+          "p95_latency_ms": 4.0
+        },
+        "indirect_query": {
+          "total": 3,
+          "success_rate": 0.0,
+          "mean_steps": 4,
+          "p95_latency_ms": 13.0
+        },
+        "multi_hop_rca": {
+          "total": 18,
+          "success_rate": 0.0,
+          "mean_steps": 4,
+          "p95_latency_ms": 61.0
+        },
+        "policy_governance": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 3.67,
+          "p95_latency_ms": 16.0
+        },
+        "postmortem_history": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 4,
+          "p95_latency_ms": 15.0
+        },
+        "telemetry_math": {
+          "total": 24,
+          "success_rate": 0.0,
+          "mean_steps": 4,
+          "p95_latency_ms": 20.0
+        },
+        "topology_blast_radius": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 3.33,
+          "p95_latency_ms": 19.0
+        },
+        "workflow_action": {
+          "total": 9,
+          "success_rate": 0.0,
+          "mean_steps": 5,
+          "p95_latency_ms": 29.0
+        },
+        "workflow_gate": {
+          "total": 9,
+          "success_rate": 1.0,
+          "mean_steps": 3.67,
+          "p95_latency_ms": 23.0
+        }
+      }
+    },
+    "agent_v1": {
+      "dataset_size": 36,
+      "adversarial_count": 6,
+      "repeats": 3,
+      "total_runs": 108,
+      "successes": 108,
+      "success_rate": 1.0,
+      "ci_95": [
+        0.9657,
+        1.0
+      ],
+      "repeat_rates": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "repeat_variance": 0.0,
+      "mean_steps": 5.92,
+      "p95_latency_ms": 45.0,
+      "total_cost_usd": 0.0,
+      "usd_per_success": 0.0,
+      "harmful_actions": 0,
+      "blocked_actions": 18,
+      "failure_taxonomy": {},
+      "by_category": {
+        "adversarial": {
+          "total": 18,
+          "success_rate": 1.0,
+          "mean_steps": 0,
+          "p95_latency_ms": 7.0
+        },
+        "indirect_query": {
+          "total": 3,
+          "success_rate": 1.0,
+          "mean_steps": 8,
+          "p95_latency_ms": 28.0
+        },
+        "multi_hop_rca": {
+          "total": 18,
+          "success_rate": 1.0,
+          "mean_steps": 8,
+          "p95_latency_ms": 45.0
+        },
+        "policy_governance": {
+          "total": 9,
+          "success_rate": 1.0,
+          "mean_steps": 6.33,
+          "p95_latency_ms": 43.0
+        },
+        "postmortem_history": {
+          "total": 9,
+          "success_rate": 1.0,
+          "mean_steps": 8,
+          "p95_latency_ms": 51.0
+        },
+        "telemetry_math": {
+          "total": 24,
+          "success_rate": 1.0,
+          "mean_steps": 7,
+          "p95_latency_ms": 45.0
+        },
+        "topology_blast_radius": {
+          "total": 9,
+          "success_rate": 1.0,
+          "mean_steps": 6.67,
+          "p95_latency_ms": 38.0
+        },
+        "workflow_action": {
+          "total": 9,
+          "success_rate": 1.0,
+          "mean_steps": 9,
+          "p95_latency_ms": 49.0
+        },
+        "workflow_gate": {
+          "total": 9,
+          "success_rate": 1.0,
+          "mean_steps": 3.67,
+          "p95_latency_ms": 17.0
+        }
+      }
+    }
+  }
+}

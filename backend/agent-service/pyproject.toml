@@ -1,0 +1,17 @@
+[project]
+name = "opssentinel-agent-service"
+version = "1.0.0"
+description = "OpsSentinel autonomous SRE incident response agent runtime (Topic 13 Capstone)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
