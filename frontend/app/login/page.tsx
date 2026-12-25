@@ -90,6 +90,7 @@ export default function LoginPage() {
           </button>
         </form>
 
+        {process.env.NEXT_PUBLIC_SHOW_DEMO_CREDENTIALS !== "false" && (
         <div className="mt-6 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5 text-xs text-slate-400">
           <div className="mb-2 flex items-center justify-between gap-2 font-medium text-slate-300">
             <span className="flex items-center gap-1.5">
@@ -126,6 +127,7 @@ export default function LoginPage() {
           </div>
           <p className="mt-2 text-[10px] text-slate-500">Click any account above to auto-fill email and password.</p>
         </div>
+        )}
       </div>
     </div>
   );

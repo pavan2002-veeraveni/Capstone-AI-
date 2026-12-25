@@ -163,4 +163,15 @@ describe("OpsSentinel Express Backend Security & API", () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(JSON.stringify(res.body)).not.toContain("node_modules");
   });
+
+  it("refuses to boot with placeholder JWT_SECRET in production mode", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const result = spawnSync(
+      process.execPath,
+      ["-e", "process.env.NODE_ENV='production'; process.env.JWT_SECRET=''; require('./dist/config/env');"],
+      { cwd: process.cwd(), encoding: "utf-8" }
+    );
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("JWT_SECRET must be set");
+  });
 });

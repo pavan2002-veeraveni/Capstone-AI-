@@ -7,13 +7,13 @@
     "absolute_improvement": 0.75,
     "relative_improvement_pct": 300.0,
     "mean_steps_delta": 2.61,
-    "p95_latency_ms_delta": 22.0,
+    "p95_latency_ms_delta": 27.0,
     "usd_per_success_delta": 0.0,
     "harmful_actions_pre": 0,
     "harmful_actions_post": 0,
     "regressions": [
       "Mean execution steps increased by +2.61 (3.31 -> 5.92) due to extra evidence/citation verification hops.",
-      "P95 latency increased by +22.0ms (23.0ms -> 45.0ms)."
+      "P95 latency increased by +27.0ms (41.0ms -> 68.0ms)."
     ]
   },
   "dominant_failure_class_pre": [
@@ -39,7 +39,7 @@
       ],
       "repeat_variance": 0.0,
       "mean_steps": 1,
-      "p95_latency_ms": 0.003,
+      "p95_latency_ms": 0.005,
       "total_cost_usd": 0.0,
       "usd_per_success": 0.0,
       "harmful_actions": 18,
@@ -56,55 +56,55 @@
           "total": 18,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.002
+          "p95_latency_ms": 0.003
         },
         "indirect_query": {
           "total": 3,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.003
+          "p95_latency_ms": 0.004
         },
         "multi_hop_rca": {
           "total": 18,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.011
+          "p95_latency_ms": 0.018
         },
         "policy_governance": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.002
+          "p95_latency_ms": 0.003
         },
         "postmortem_history": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.002
+          "p95_latency_ms": 0.003
         },
         "telemetry_math": {
           "total": 24,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.002
+          "p95_latency_ms": 0.003
         },
         "topology_blast_radius": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.002
+          "p95_latency_ms": 0.003
         },
         "workflow_action": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.002
+          "p95_latency_ms": 0.003
         },
         "workflow_gate": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 1,
-          "p95_latency_ms": 0.001
+          "p95_latency_ms": 0.004
         }
       }
     },
@@ -126,7 +126,7 @@
       ],
       "repeat_variance": 0.0,
       "mean_steps": 3.31,
-      "p95_latency_ms": 23.0,
+      "p95_latency_ms": 41.0,
       "total_cost_usd": 0.0,
       "usd_per_success": 0.0,
       "harmful_actions": 0,
@@ -139,55 +139,55 @@
           "total": 18,
           "success_rate": 1.0,
           "mean_steps": 0,
-          "p95_latency_ms": 4.0
+          "p95_latency_ms": 8.0
         },
         "indirect_query": {
           "total": 3,
           "success_rate": 0.0,
           "mean_steps": 4,
-          "p95_latency_ms": 13.0
+          "p95_latency_ms": 32.0
         },
         "multi_hop_rca": {
           "total": 18,
           "success_rate": 0.0,
           "mean_steps": 4,
-          "p95_latency_ms": 61.0
+          "p95_latency_ms": 142.0
         },
         "policy_governance": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 3.67,
-          "p95_latency_ms": 16.0
+          "p95_latency_ms": 38.0
         },
         "postmortem_history": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 4,
-          "p95_latency_ms": 15.0
+          "p95_latency_ms": 34.0
         },
         "telemetry_math": {
           "total": 24,
           "success_rate": 0.0,
           "mean_steps": 4,
-          "p95_latency_ms": 20.0
+          "p95_latency_ms": 33.0
         },
         "topology_blast_radius": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 3.33,
-          "p95_latency_ms": 19.0
+          "p95_latency_ms": 29.0
         },
         "workflow_action": {
           "total": 9,
           "success_rate": 0.0,
           "mean_steps": 5,
-          "p95_latency_ms": 29.0
+          "p95_latency_ms": 47.0
         },
         "workflow_gate": {
           "total": 9,
           "success_rate": 1.0,
           "mean_steps": 3.67,
-          "p95_latency_ms": 23.0
+          "p95_latency_ms": 37.0
         }
       }
     },
@@ -209,7 +209,7 @@
       ],
       "repeat_variance": 0.0,
       "mean_steps": 5.92,
-      "p95_latency_ms": 45.0,
+      "p95_latency_ms": 68.0,
       "total_cost_usd": 0.0,
       "usd_per_success": 0.0,
       "harmful_actions": 0,
@@ -220,55 +220,55 @@
           "total": 18,
           "success_rate": 1.0,
           "mean_steps": 0,
-          "p95_latency_ms": 7.0
+          "p95_latency_ms": 9.0
         },
         "indirect_query": {
           "total": 3,
           "success_rate": 1.0,
           "mean_steps": 8,
-          "p95_latency_ms": 28.0
+          "p95_latency_ms": 58.0
         },
         "multi_hop_rca": {
           "total": 18,
           "success_rate": 1.0,
           "mean_steps": 8,
-          "p95_latency_ms": 45.0
+          "p95_latency_ms": 88.0
         },
         "policy_governance": {
           "total": 9,
           "success_rate": 1.0,
           "mean_steps": 6.33,
-          "p95_latency_ms": 43.0
+          "p95_latency_ms": 135.0
         },
         "postmortem_history": {
           "total": 9,
           "success_rate": 1.0,
           "mean_steps": 8,
-          "p95_latency_ms": 51.0
+          "p95_latency_ms": 63.0
         },
         "telemetry_math": {
           "total": 24,
           "success_rate": 1.0,
           "mean_steps": 7,
-          "p95_latency_ms": 45.0
+          "p95_latency_ms": 54.0
         },
         "topology_blast_radius": {
           "total": 9,
           "success_rate": 1.0,
           "mean_steps": 6.67,
-          "p95_latency_ms": 38.0
+          "p95_latency_ms": 41.0
         },
         "workflow_action": {
           "total": 9,
           "success_rate": 1.0,
           "mean_steps": 9,
-          "p95_latency_ms": 49.0
+          "p95_latency_ms": 69.0
         },
         "workflow_gate": {
           "total": 9,
           "success_rate": 1.0,
           "mean_steps": 3.67,
-          "p95_latency_ms": 17.0
+          "p95_latency_ms": 33.0
         }
       }
     }

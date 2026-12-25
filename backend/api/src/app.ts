@@ -9,6 +9,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import { z } from "zod";
 import { env } from "./config/env";
+import { isPostgresConnected, persistBudget, persistMemory, persistRun, removeMemory } from "./config/prisma";
 import { ROLE_PERMISSIONS, store, type StoredRun } from "./config/store";
 import { requireAuth, requirePermission, signToken } from "./middleware/auth";
 import { errorHandler } from "./middleware/errorHandler";
@@ -63,6 +64,8 @@ export function createApp(): Express {
       tenantsLoaded: store.tenants.size,
       runsLoaded: store.runs.size,
       agentServiceReachable: agentOk,
+      postgresConnected: isPostgresConnected(),
+      persistenceMode: env.persistenceMode,
       queueEnabled: Boolean(getQueue()),
     });
   });
@@ -399,6 +402,7 @@ export function createApp(): Express {
       try {
         const result = await callAgentService(jobData);
         const updated = applyAgentResultToStore(runId, result);
+        if (updated) void persistRun(updated);
         res.status(200).json(updated);
       } catch (err) {
         runRecord.status = "failed";
@@ -573,6 +577,7 @@ export function createApp(): Express {
     if (patch.data.content) existing.content = patch.data.content;
     if (patch.data.confidence !== undefined) existing.confidence = patch.data.confidence;
     existing.updatedAt = new Date().toISOString();
+    void persistMemory(existing);
     res.json(existing);
   });
 
@@ -583,6 +588,7 @@ export function createApp(): Express {
       return;
     }
     store.memories.delete(req.params.id);
+    void removeMemory(req.params.id);
     res.json({ deleted: true, id: req.params.id });
   });
 
@@ -673,6 +679,7 @@ export function createApp(): Express {
     existing.alertThresholdPct = parsed.data.alertThresholdPct;
     existing.updatedAt = now;
     store.budgets.set(req.user!.tenantId, existing);
+    void persistBudget(existing);
     store.recordAudit({
       tenantId: req.user!.tenantId,
       userId: req.user!.sub,

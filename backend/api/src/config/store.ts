@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
+import { persistAudit, persistMemory } from "./prisma";
 
 export interface AuthUser {
   id: string;
@@ -324,6 +325,7 @@ class OpsSentinelStore {
       createdAt,
     };
     this.auditEvents.push(ev);
+    void persistAudit(ev);
     return ev;
   }
 
@@ -391,6 +393,7 @@ class OpsSentinelStore {
       updatedAt: now,
     };
     this.memories.set(mem.id, mem);
+    void persistMemory(mem);
     return mem;
   }
 
