@@ -25,6 +25,7 @@ load_dotenv()
 settings = get_settings()
 db_manager = DatabaseManager(settings.database_url)
 tool_registry = create_default_tool_registry(settings.default_tool_timeout_seconds)
+db_manager.init_db()
 
 
 @asynccontextmanager

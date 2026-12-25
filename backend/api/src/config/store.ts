@@ -233,8 +233,10 @@ class OpsSentinelStore {
       updatedAt: now,
     });
 
-    // Load real saved traces from traces/run_001..003.json so dashboards show genuine execution records immediately
-    const tracesDir = path.resolve(__dirname, "../../../traces");
+    // Load real saved traces from backend/traces/ (or bundled_data/traces on Vercel serverless)
+    const primaryTraces = path.resolve(__dirname, "../../../traces");
+    const bundledTraces = path.resolve(__dirname, "../../bundled_data/traces");
+    const tracesDir = fs.existsSync(primaryTraces) ? primaryTraces : bundledTraces;
     if (fs.existsSync(tracesDir)) {
       for (const file of fs.readdirSync(tracesDir).filter((f) => f.endsWith(".json")).sort()) {
         try {

@@ -46,7 +46,7 @@ class Settings:
     database_url: str = field(
         default_factory=lambda: os.getenv("AGENT_DATABASE_URL")
         or os.getenv("DATABASE_URL")
-        or "sqlite:///./runtime_agent.db"
+        or ("sqlite:////tmp/opssentinel_agent.db" if os.getenv("VERCEL") else "sqlite:///./runtime_agent.db")
     )
     internal_service_secret: str = field(default_factory=lambda: os.getenv("INTERNAL_SERVICE_SECRET", ""))
     default_max_steps: int = field(default_factory=lambda: int(os.getenv("DEFAULT_MAX_STEPS", "12")))

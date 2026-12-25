@@ -20,7 +20,11 @@ import {
   getQueue,
 } from "./services/agentClient";
 
-const ROOT_DIR = path.resolve(__dirname, "../..");
+const PRIMARY_ROOT_DIR = path.resolve(__dirname, "../..");
+const BUNDLED_ROOT_DIR = path.resolve(__dirname, "../bundled_data");
+const ROOT_DIR = fs.existsSync(path.join(PRIMARY_ROOT_DIR, "evaluation/cases.json"))
+  ? PRIMARY_ROOT_DIR
+  : BUNDLED_ROOT_DIR;
 
 function readJsonIfExists(filePath: string): unknown {
   if (!fs.existsSync(filePath)) return null;
