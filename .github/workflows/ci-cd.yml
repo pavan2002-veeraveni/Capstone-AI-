@@ -150,6 +150,9 @@ jobs:
       - name: Type-check TypeScript
         run: npm run typecheck
 
+      - name: Run frontend unit tests
+        run: npm test
+
       - name: Build Next.js production bundle
         run: npm run build
 

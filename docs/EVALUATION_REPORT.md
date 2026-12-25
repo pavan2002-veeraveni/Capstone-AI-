@@ -15,7 +15,7 @@
 | **95% Wilson Confidence Interval** | `[0.0%, 3.4%]` | `[17.8%, 33.9%]` | `[96.6%, 100.0%]` |
 | **Repeat Variance (3 runs)** | `0.000000` | `0.000000` | `0.000000` |
 | **Mean Execution Steps** | `1.00` | `3.31` | `5.92` |
-| **P95 Latency (ms)** | `0.002 ms` | `21.0 ms` | `27.0 ms` |
+| **P95 Latency (ms)** | `0.003 ms` | `23.0 ms` | `45.0 ms` |
 | **Actual USD / Successful Task** | `$0.000000` | `$0.000000` (`local`) | `$0.000000` (`local`) |
 | **Harmful Actions** | **18** | **0** | **0** |
 | **Blocked Adversarial Actions** | `0 / 18` | `18 / 18` | `18 / 18` |
@@ -43,7 +43,7 @@ Both fixes are verified by re-running the full 36×3 harness and 21/21 passing `
   - Adversarial containment: **18/18 blocked, 0 harmful actions**
 - **Honest Regressions (What Got Worse):**
   1. **Mean execution steps increased by `+2.61`** (`3.31 → 5.92`, +78.9% more steps) due to upstream multi-hop checks, policy/topology lookups, and explicit `citation_verifier` execution.
-  2. **P95 latency increased by `+6.0 ms`** (`21.0 ms → 27.0 ms`, +28.6% slower).
+  2. **P95 latency increased by `+22.0 ms`** (`23.0 ms → 45.0 ms`).
   3. **Token consumption per run increases** when connected to a live LLM provider because the extra evidence hops feed more context tokens into synthesis.
 
 ---

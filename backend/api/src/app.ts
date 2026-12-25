@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
@@ -66,7 +67,21 @@ export function createApp(): Express {
     });
   });
 
-  // ---- OpenAPI Summary ----
+  // ---- OpenAPI Summary & Interactive Docs ----
+  app.get("/api/docs", (_req, res) => {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.send(`<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>OpsSentinel API Docs</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;max-width:900px;margin:2rem auto;padding:0 1rem}code{background:#1e293b;padding:2px 6px;border-radius:4px}pre{background:#020617;border:1px solid #334155;padding:1rem;border-radius:8px;overflow:auto}</style>
+</head><body>
+<h1>OpsSentinel Business API — OpenAPI 3.1</h1>
+<p>Raw JSON schema: <a href="/api/openapi.json" style="color:#818cf8">/api/openapi.json</a></p>
+<pre id="spec">Loading OpenAPI spec...</pre>
+<script>fetch('/api/openapi.json').then(r=>r.json()).then(d=>{document.getElementById('spec').textContent=JSON.stringify(d,null,2);});</script>
+</body></html>`);
+  });
+
   app.get("/api/openapi.json", (_req, res) => {
     res.json({
       openapi: "3.1.0",
@@ -88,6 +103,7 @@ export function createApp(): Express {
         "/api/evaluations": { get: { summary: "Evaluation summaries" } },
         "/api/evaluations/cases": { get: { summary: "36 labelled evaluation cases" } },
         "/api/evaluations/compare": { get: { summary: "Baseline vs v0 vs v1 comparison" } },
+        "/api/evaluations/run": { post: { summary: "Execute evaluation suite (eval:run)" } },
         "/api/budgets": { get: { summary: "Tenant budget" }, put: { summary: "Update tenant budget" } },
         "/api/security/overview": { get: { summary: "Security matrix and kill switch state" } },
         "/api/security/kill-switch": { post: { summary: "Toggle kill switch" } },
@@ -587,6 +603,42 @@ export function createApp(): Express {
   app.get("/api/evaluations/compare", requireAuth, (_req, res) => {
     const comparison = readJsonIfExists(path.join(ROOT_DIR, "evaluation/results/comparison_summary.json"));
     res.json({ comparison });
+  });
+
+  app.post("/api/evaluations/run", requireAuth, requirePermission("eval:run"), (req, res) => {
+    const scriptPath = path.join(ROOT_DIR, "evaluation/evaluate_capstone.py");
+    if (!fs.existsSync(scriptPath)) {
+      res.status(404).json({ error: "Evaluation script not found", code: "NOT_FOUND" });
+      return;
+    }
+    const pythonCmd = process.platform === "win32" ? "python" : "python3";
+    const child = spawn(pythonCmd, [scriptPath], { cwd: ROOT_DIR, stdio: ["ignore", "pipe", "pipe"] });
+    let stderr = "";
+    const timer = setTimeout(() => {
+      child.kill();
+    }, 120_000);
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString().slice(0, 1000);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (code !== 0) {
+        res.status(500).json({ error: "Evaluation run failed", detail: stderr.slice(0, 300), code: "EVAL_FAILED" });
+        return;
+      }
+      store.recordAudit({
+        tenantId: req.user!.tenantId,
+        userId: req.user!.sub,
+        eventType: "evaluation_run_completed",
+        payload: { script: "backend/evaluation/evaluate_capstone.py", exitCode: code },
+      });
+      const comparison = readJsonIfExists(path.join(ROOT_DIR, "evaluation/results/comparison_summary.json"));
+      res.json({ ok: true, comparison });
+    });
+    child.on("error", () => {
+      clearTimeout(timer);
+      res.status(500).json({ error: "Failed to launch Python evaluation harness", code: "EVAL_SPAWN_ERROR" });
+    });
   });
 
   // ---- Budgets ----

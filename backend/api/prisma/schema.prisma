@@ -372,3 +372,19 @@ model SystemSetting {
   @@unique([tenantId, settingKey])
   @@map("system_settings")
 }
+
+model IncidentTicket {
+  id                String   @id @default(cuid())
+  tenantId          String   @map("tenant_id")
+  runId             String?  @map("run_id")
+  service           String
+  severity          String
+  actionType        String   @map("action_type")
+  summary           String
+  status            String   @default("open")
+  escalationChannel String?  @map("escalation_channel")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId])
+  @@map("incident_tickets")
+}

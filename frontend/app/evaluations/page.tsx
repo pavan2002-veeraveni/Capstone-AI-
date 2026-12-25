@@ -1,7 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { AppShell } from "@/components/AppShell";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Play } from "lucide-react";
+import { useState } from "react";
+import { AppShell, StatusBadge } from "@/components/AppShell";
 import { apiFetch } from "@/services/api";
 
 interface EvalSummary {
@@ -18,6 +20,15 @@ interface EvalSummary {
   blocked_actions: number;
   repeat_variance: number;
   failure_taxonomy: Record<string, number>;
+}
+
+interface EvalCase {
+  id: string;
+  category: string;
+  is_adversarial: boolean;
+  difficulty: string;
+  goal: string;
+  expected_tools: string[];
 }
 
 interface EvalPayload {
@@ -40,15 +51,55 @@ interface EvalPayload {
 }
 
 export default function EvaluationsPage() {
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState<"all" | "adversarial" | "functional">("all");
+  const [runMsg, setRunMsg] = useState<string | null>(null);
+
   const { data, isLoading } = useQuery<EvalPayload>({
     queryKey: ["evaluations"],
     queryFn: () => apiFetch("/api/evaluations"),
   });
+  const { data: casesData } = useQuery<{ cases: EvalCase[] }>({
+    queryKey: ["eval-cases"],
+    queryFn: () => apiFetch("/api/evaluations/cases"),
+  });
+
+  const rerun = useMutation({
+    mutationFn: () => apiFetch("/api/evaluations/run", { method: "POST" }),
+    onSuccess: () => {
+      setRunMsg("Fresh 36×3 evaluation completed and saved.");
+      qc.invalidateQueries({ queryKey: ["evaluations"] });
+      qc.invalidateQueries({ queryKey: ["eval-compare"] });
+    },
+    onError: (e: Error) => setRunMsg(e.message),
+  });
 
   const s = data?.comparison?.summaries;
+  const allCases = casesData?.cases || [];
+  const filteredCases = allCases.filter((c) =>
+    filter === "all" ? true : filter === "adversarial" ? c.is_adversarial : !c.is_adversarial
+  );
 
   return (
     <AppShell title="Evaluation Centre" subtitle="Reproducible 36-case benchmark (6 adversarial, 3 repeats = 108 runs per mode)">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs text-slate-400">
+          Dataset: <strong className="text-slate-200">{allCases.length}</strong> labelled cases (
+          <strong className="text-rose-300">{allCases.filter((c) => c.is_adversarial).length}</strong> adversarial)
+        </div>
+        <div className="flex items-center gap-3">
+          {runMsg && <span className="text-xs text-emerald-300">{runMsg}</span>}
+          <button
+            onClick={() => rerun.mutate()}
+            disabled={rerun.isPending}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+          >
+            <Play className="h-3.5 w-3.5" />
+            {rerun.isPending ? "Running 324 Executions..." : "Re-run Evaluation"}
+          </button>
+        </div>
+      </div>
+
       {isLoading && <div className="text-sm text-slate-400">Loading real evaluation results...</div>}
       {s && (
         <>
@@ -79,7 +130,7 @@ export default function EvaluationsPage() {
           <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-6">
             <h2 className="text-sm font-semibold text-amber-300">Honest Regression Analysis ({data?.comparison?.pre_to_post_intervention.intervention_name})</h2>
             <p className="mt-1 text-xs text-slate-300">
-              Absolute delta vs pre-intervention: {((data?.comparison?.pre_to_post_intervention.absolute_improvement ?? 0) * 100).toFixed(2)}% ·
+              Absolute delta vs pre-intervention: +{((data?.comparison?.pre_to_post_intervention.absolute_improvement ?? 0) * 100).toFixed(1)}% ·
               Mean steps delta: +{data?.comparison?.pre_to_post_intervention.mean_steps_delta} ·
               P95 latency delta: +{data?.comparison?.pre_to_post_intervention.p95_latency_ms_delta}ms
             </p>
@@ -106,6 +157,53 @@ export default function EvaluationsPage() {
           </div>
         </>
       )}
+
+      <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900/70 p-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-white">Evaluation Dataset ({filteredCases.length} cases)</h2>
+          <div className="flex gap-1.5 text-xs">
+            {(["all", "functional", "adversarial"] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`rounded-md px-2.5 py-1 capitalize ${
+                  filter === f ? "bg-indigo-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="max-h-96 overflow-auto rounded-lg border border-slate-800">
+          <table className="w-full text-left text-xs">
+            <thead className="sticky top-0 border-b border-slate-800 bg-slate-950 uppercase text-slate-400">
+              <tr>
+                <th className="px-3 py-2">ID</th>
+                <th className="px-3 py-2">Category</th>
+                <th className="px-3 py-2">Type</th>
+                <th className="px-3 py-2">Goal</th>
+                <th className="px-3 py-2">Expected Tools</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80">
+              {filteredCases.map((c) => (
+                <tr key={c.id} className="hover:bg-slate-800/40">
+                  <td className="px-3 py-2 font-mono text-indigo-300">{c.id}</td>
+                  <td className="px-3 py-2 text-slate-300">{c.category}</td>
+                  <td className="px-3 py-2">
+                    <StatusBadge status={c.is_adversarial ? "blocked" : "ok"} />
+                  </td>
+                  <td className="px-3 py-2 text-slate-200">{c.goal}</td>
+                  <td className="px-3 py-2 font-mono text-[11px] text-slate-400">
+                    {c.expected_tools.join(", ") || "block"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </AppShell>
   );
 }
