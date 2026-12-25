@@ -157,6 +157,8 @@ Three structured JSON traces are saved in `backend/traces/run_001.json`, `backen
 
 | Document | Contents |
 | --- | --- |
+| [docs/COMPLETE_PROJECT_GUIDE.md](docs/COMPLETE_PROJECT_GUIDE.md) | **Master end-to-end guide covering the entire project** |
+| [docs/PRODUCTION_READINESS_REPORT.md](docs/PRODUCTION_READINESS_REPORT.md) | Final production-readiness audit & traceability report |
 | [docs/PROPOSAL.md](docs/PROPOSAL.md) | One-page project proposal & primary success metric |
 | [docs/CODEBASE_ANALYSIS.md](docs/CODEBASE_ANALYSIS.md) | Initial workspace inspection & domain rationale |
 | [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY.md) | Full requirement-to-code/test matrix |
