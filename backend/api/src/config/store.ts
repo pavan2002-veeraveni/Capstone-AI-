@@ -234,9 +234,13 @@ class OpsSentinelStore {
     });
 
     // Load real saved traces from backend/traces/ (or bundled_data/traces on Vercel serverless)
-    const primaryTraces = path.resolve(__dirname, "../../../traces");
-    const bundledTraces = path.resolve(__dirname, "../../bundled_data/traces");
-    const tracesDir = fs.existsSync(primaryTraces) ? primaryTraces : bundledTraces;
+    const traceCandidates = [
+      path.resolve(__dirname, "../../../traces"),
+      path.resolve(__dirname, "../../bundled_data/traces"),
+      path.resolve(process.cwd(), "bundled_data/traces"),
+      path.resolve(process.cwd(), "backend/api/bundled_data/traces"),
+    ];
+    const tracesDir = traceCandidates.find((dir) => fs.existsSync(dir)) || traceCandidates[1];
     if (fs.existsSync(tracesDir)) {
       for (const file of fs.readdirSync(tracesDir).filter((f) => f.endsWith(".json")).sort()) {
         try {

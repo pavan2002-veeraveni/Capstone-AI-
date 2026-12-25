@@ -20,11 +20,15 @@ import {
   getQueue,
 } from "./services/agentClient";
 
-const PRIMARY_ROOT_DIR = path.resolve(__dirname, "../..");
-const BUNDLED_ROOT_DIR = path.resolve(__dirname, "../bundled_data");
-const ROOT_DIR = fs.existsSync(path.join(PRIMARY_ROOT_DIR, "evaluation/cases.json"))
-  ? PRIMARY_ROOT_DIR
-  : BUNDLED_ROOT_DIR;
+const ROOT_CANDIDATES = [
+  path.resolve(__dirname, "../.."),
+  path.resolve(__dirname, "../bundled_data"),
+  path.resolve(process.cwd(), "bundled_data"),
+  path.resolve(process.cwd(), "backend/api/bundled_data"),
+];
+const ROOT_DIR =
+  ROOT_CANDIDATES.find((dir) => fs.existsSync(path.join(dir, "evaluation/cases.json"))) ||
+  path.resolve(__dirname, "../bundled_data");
 
 function readJsonIfExists(filePath: string): unknown {
   if (!fs.existsSync(filePath)) return null;
@@ -37,6 +41,7 @@ function readJsonIfExists(filePath: string): unknown {
 
 export function createApp(): Express {
   const app = express();
+  app.set("trust proxy", 1);
   app.use(helmet());
   app.use(cors({ origin: env.corsOrigin, credentials: true }));
   app.use(express.json({ limit: "1mb" }));
